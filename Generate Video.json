@@ -1,0 +1,489 @@
+{
+  "name": "Generate Video",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Configure This First!",
+        "height": 272,
+        "width": 192,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1472,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "cf185f70-1f41-4d95-9bf8-106ab72c738b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6e9fbe2d-6636-4df2-8054-811f855d376d",
+              "name": "PROJECT_ID",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "1e65c4b0-c7c0-4876-a710-0b720931e3f6",
+              "name": "LOCATION_ID",
+              "value": "us-central1",
+              "type": "string"
+            },
+            {
+              "id": "0bef756a-6e2a-434f-9f42-ff4a74a1de64",
+              "name": "API_ENDPOINT",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "30431164-1a3f-4194-92aa-5c966bd87e54",
+              "name": "MODEL_ID",
+              "value": "veo-3.1-generate-preview",
+              "type": "string"
+            },
+            {
+              "id": "15363c27-2d40-4e36-b49c-d935367d72f0",
+              "name": "resolution",
+              "value": "720p",
+              "type": "string"
+            },
+            {
+              "id": "7a819bdf-b3c8-4aee-ad87-aa245248872b",
+              "name": "aspect_ratio",
+              "value": "16:9",
+              "type": "string"
+            },
+            {
+              "id": "375adbed-44f7-49ea-ba76-742f1b7f3998",
+              "name": "duration",
+              "value": "6",
+              "type": "string"
+            },
+            {
+              "id": "64f4e74e-f882-4eef-8c65-39a77a33cb01",
+              "name": "generate_audio",
+              "value": "No",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1424,
+        -16
+      ],
+      "id": "2f8604f8-2084-4e9a-992a-3744ad65c1da",
+      "name": "Configuration",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $json.API_ENDPOINT }}/v1/projects/{{ $json.PROJECT_ID }}/locations/{{ $json.LOCATION_ID }}/publishers/google/models/{{ $json.MODEL_ID }}:predictLongRunning",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n    endpoint: `projects/${$('Configuration').item.json.PROJECT_ID}/locations/${$('Configuration').item.json.LOCATION_ID}/publishers/google/models/${$('Configuration').item.json.MODEL_ID}`,\n    instances: [\n        {\n            prompt: $('Called').item.json.prompt,\n            image: $('Convert Image to Base').item.json.data? {\n              \"bytesBase64Encoded\": $('Convert Image to Base').item.json.data,\n              \"mimeType\": \"image/png\"\n            } : undefined,\nlastFrame: $('Convert Image to Base1').item.json.data ? {\n              \"bytesBase64Encoded\": $('Convert Image to Base1').item.json.data,\n              \"mimeType\": \"image/png\"\n            } : undefined,\n        }\n    ] ,  parameters: {\n        aspectRatio: $json.aspect_ratio,\n        sampleCount: 1,\n        durationSeconds: $json.duration,\n        personGeneration: \"allow_all\",\n        addWatermark: true,\n        includeRaiReason: true,\n        generateAudio: $json.generate_audio === \"Yes\",\n        resolution: $json.resolution,\n    }\n}, null, 2) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1200,
+        -16
+      ],
+      "id": "973a89e9-1118-4a6c-b002-aa85bc506534",
+      "name": "Generate Video",
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "1okGy2gsvxnqBwt4",
+          "name": "Google account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $('Configuration').item.json.API_ENDPOINT }}/v1/projects/{{ $('Configuration').item.json.PROJECT_ID }}/locations/{{ $('Configuration').item.json.LOCATION_ID }}/publishers/google/models/{{ $('Configuration').item.json.MODEL_ID }}:fetchPredictOperation",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  \"operationName\": $('Generate Video').first().json.name\n}, null, 2) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -752,
+        -80
+      ],
+      "id": "ab471c1e-e2af-4810-b6a1-c2adfd6d6e2c",
+      "name": "Get Video Status",
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "1okGy2gsvxnqBwt4",
+          "name": "Google account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "5de4dcc5-afd1-49ab-aa0e-c2c6ecf247e1",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.done }}",
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "83ccd129-7f74-4f04-8af2-dc62cfcf6ff4",
+      "name": "Finished Generating?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        -528,
+        -16
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "response.videos[0].bytesBase64Encoded",
+        "options": {}
+      },
+      "id": "04cfb12d-f622-48c4-9dc4-7993dc527bb8",
+      "name": "Get Video",
+      "type": "n8n-nodes-base.convertToFile",
+      "position": [
+        -304,
+        -16
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -976,
+        -16
+      ],
+      "id": "2650b526-a30f-49ac-8e53-f1be25abb228",
+      "name": "Wait",
+      "webhookId": "6885ded7-c390-4fb9-b469-bf44027e3d2e"
+    },
+    {
+      "parameters": {
+        "content": "# Output",
+        "height": 272,
+        "width": 192,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -128,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "6356f6c0-cf3d-4aad-819a-b6f520758be3",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.start_image }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2320,
+        -16
+      ],
+      "id": "fa1097e6-b431-4b67-a227-b0d7260a64ae",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -2096,
+        -16
+      ],
+      "id": "b66842cd-515f-4f36-aafd-d65279e95b8f",
+      "name": "Convert Image to Base",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "start_image"
+            },
+            {
+              "name": "prompt"
+            },
+            {
+              "name": "end_image"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -2544,
+        -16
+      ],
+      "id": "4d451b37-7331-486d-b855-78e21ef2686a",
+      "name": "Called"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ebdadbda-df4e-4b51-9732-7abb60b0da2b",
+              "name": "video",
+              "value": "=data",
+              "type": "binary"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -80,
+        -16
+      ],
+      "id": "3ccf37d6-7db8-4760-ac3a-cdfd9e9369d5",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Called').item.json.end_image }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1872,
+        -16
+      ],
+      "id": "112ed8a9-0a1f-4be1-8a5c-50a347f34124",
+      "name": "Download End Image"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -1648,
+        -16
+      ],
+      "id": "c8630961-e95b-455b-9689-8ece61ba7890",
+      "name": "Convert Image to Base1",
+      "notesInFlow": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Configuration": {
+      "main": [
+        [
+          {
+            "node": "Generate Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Video": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Video Status": {
+      "main": [
+        [
+          {
+            "node": "Finished Generating?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finished Generating?": {
+      "main": [
+        [
+          {
+            "node": "Get Video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get Video Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Convert Image to Base",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Image to Base": {
+      "main": [
+        [
+          {
+            "node": "Download End Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Video": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download End Image": {
+      "main": [
+        [
+          {
+            "node": "Convert Image to Base1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Image to Base1": {
+      "main": [
+        [
+          {
+            "node": "Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0677b4b2-88d5-432e-8438-246328233666",
+  "meta": {
+    "instanceId": "a7ecb8502241ca7d2c5b36bc6d7423aa0eeaff9a9e53281ef99836df262ee360"
+  },
+  "id": "BYtqptntcsF8q3kN",
+  "tags": []
+}

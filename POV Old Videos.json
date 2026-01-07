@@ -1,0 +1,1082 @@
+{
+  "name": "POV Old Videos",
+  "nodes": [
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"answer\": \"\",\n  \"modified_prompt\":\"if exists\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1264,
+        32
+      ],
+      "id": "547abd1c-298d-4d96-ac0b-b2eb7d0f11a1",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        32
+      ],
+      "id": "4569780c-c7e5-4656-97ab-78f9f0de00df",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ek3pmPjaaAG0uMtG",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.answer }}",
+                    "rightValue": "Yes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "7f56ef4a-4dab-4997-9313-9ea7c7c3a77a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Liked The Image"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "71dd6a94-b9be-4e32-ab04-1bfc1dd6328b",
+                    "leftValue": "={{ $json.output.answer }}",
+                    "rightValue": "Yes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Did Not Like The Image"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        1472,
+        -192
+      ],
+      "id": "e494dc2f-af85-4b0c-89b9-3524c2edd09d",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c440bc7c-5080-4a1f-950b-59fac0e37ed8",
+              "name": "Prompt",
+              "value": "=Using the provided reference image, create an **ultra-realistic POV image** of **{{ $json.Object }}** as a real, life-sized being.\n\nThe scene is shown from a **first-person point of view**, as if someone just discovered him and captured the moment on a phone. The framing feels **imperfect and spontaneous**, slightly off-center, like an amateur photo.\n\nThe surroundings are almost completely dark. A **harsh, narrow phone-style light** illuminates only parts of the character, revealing dust, age, and texture, while the background fades into deep shadow.\n\nMatch the **exact same realism, mood, lighting, and atmosphere** of the reference image. The character appears forgotten and abandoned for a long time.\n\nRaw realism, documentary feel, muted colors, natural noise, realistic shadows, photorealistic.",
+              "type": "string"
+            },
+            {
+              "id": "81f0b77f-2983-44e8-81a1-774671c5e885",
+              "name": "ref_image",
+              "value": "=https://drive.google.com/uc?export=download&id=1b2f9ZOcSqgFwwg_y2dxNSuhMtqMiWgt3",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        -80
+      ],
+      "id": "314939d1-2ade-4b10-9de3-f12eddddc458",
+      "name": "Map Image and Prompt"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c440bc7c-5080-4a1f-950b-59fac0e37ed8",
+              "name": "Prompt",
+              "value": "={{ $json.Prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "81f0b77f-2983-44e8-81a1-774671c5e885",
+              "name": "ref_image",
+              "value": "={{ $json.ref_image }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        -80
+      ],
+      "id": "d68bc554-9f61-4830-ad4c-0da9836f739e",
+      "name": "Reload Image and Prompt"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aec162d9-72f7-404c-b528-5d14883365bf",
+              "name": "Prompt",
+              "value": "={{ $json.output.modified_prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "f0d8f511-bde3-4c37-b3ed-e804935bc046",
+              "name": "ref_image",
+              "value": "={{ $('First Image').item.json.image_url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1696,
+        32
+      ],
+      "id": "2e9795cf-1423-4740-96c1-c66d1684deb0",
+      "name": "Update Image and Prompt"
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "What do you think of the image"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        896,
+        -192
+      ],
+      "id": "8a7fcda3-5de0-41ce-b280-a3eac6e30ba8",
+      "name": "Approve Edit",
+      "webhookId": "b7cd62cb-7096-4728-a630-42afca109a0a"
+    },
+    {
+      "parameters": {
+        "formTitle": "Request Video",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Object",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        -64
+      ],
+      "id": "ffe09cab-a6b4-448e-8a9b-d04a399882e4",
+      "name": "Start System",
+      "webhookId": "bb974ebf-52c7-4015-92df-ecf0098781ec"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2128,
+        -16
+      ],
+      "id": "32a34444-b677-40d2-a238-c527dd847d05",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ek3pmPjaaAG0uMtG",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"perspective\": \"California\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2288,
+        -16
+      ],
+      "id": "6ad1802b-c65a-432c-ba9d-4c8dfad41688",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "You are an AI vision agent acting as a cinematographer.\nAnalyze the provided image to determine the current camera angle relative to the subject.\n\nInstead of returning the opposite angle, return the \"next step\" in a smooth horizontal camera pan (orbiting the subject).\n\nFollow this panning logic:\n1. If the subject is viewed from the **Left** → The camera pans Right to reveal the **Front/Center**.\n2. If the subject is viewed from the **Right** → The camera pans Left to reveal the **Front/Center**.\n3. If the subject is viewed from the **Front** → The camera continues panning to the **Right Side**.\n4. If the subject is viewed from the **Back** → The camera pans around to the **Side**.\n\nOutput format (text only):\nCamera Movement: Pan [Direction] ➡ New Perspective: [Angle]",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "HumanMessagePromptTemplate",
+              "messageType": "imageBinary",
+              "binaryImageDataKey": "=data"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2144,
+        -240
+      ],
+      "id": "07caa79b-fe85-4a75-b954-74daa621b571",
+      "name": "Perspective Detector"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "X25UGt8ndcTWrLFE",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/X25UGt8ndcTWrLFE",
+          "cachedResultName": "Image-To-Image"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "prompt": "={{ $json.Prompt }}",
+            "ref_image": "={{ $json.ref_image }}"
+          },
+          "matchingColumns": [
+            "prompt"
+          ],
+          "schema": [
+            {
+              "id": "prompt",
+              "displayName": "prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ref_image",
+              "displayName": "ref_image",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        2944,
+        -368
+      ],
+      "id": "8a310bad-4480-4bc2-a88c-3d5605b274a1",
+      "name": "Edit Image"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"answer\": \"\",\n  \"modified_prompt\":\"if exists\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        3536,
+        -144
+      ],
+      "id": "819858d6-f415-412e-b6dc-d62256785457",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        3408,
+        -144
+      ],
+      "id": "402e9629-5ba5-4122-a388-868878f3d713",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ek3pmPjaaAG0uMtG",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.answer }}",
+                    "rightValue": "Yes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "7f56ef4a-4dab-4997-9313-9ea7c7c3a77a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Liked The Image"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "71dd6a94-b9be-4e32-ab04-1bfc1dd6328b",
+                    "leftValue": "={{ $json.output.answer }}",
+                    "rightValue": "Yes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Did Not Like The Image"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        3744,
+        -368
+      ],
+      "id": "6ddad96c-4585-4a1f-9705-813a26debecb",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c440bc7c-5080-4a1f-950b-59fac0e37ed8",
+              "name": "=Prompt",
+              "value": "=Change the perspective of this exact image from the {{ $json.output.perspective }}",
+              "type": "string"
+            },
+            {
+              "id": "81f0b77f-2983-44e8-81a1-774671c5e885",
+              "name": "ref_image",
+              "value": "={{ $('First Image').item.json.image_url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2496,
+        -240
+      ],
+      "id": "29f6cf67-4993-4b89-9e26-5541e0901c26",
+      "name": "Map Perspective Image and Prompt"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c440bc7c-5080-4a1f-950b-59fac0e37ed8",
+              "name": "Prompt",
+              "value": "={{ $json.Prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "81f0b77f-2983-44e8-81a1-774671c5e885",
+              "name": "ref_image",
+              "value": "={{ $json.ref_image }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2720,
+        -240
+      ],
+      "id": "7ad0790b-d6f0-4429-865e-7a08fc850213",
+      "name": "Reload Perspective Image and Prompt"
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "What do you think of the image"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        3168,
+        -368
+      ],
+      "id": "9c05d066-8fac-4839-a454-27682182a565",
+      "name": "Approve Perspective Edit",
+      "webhookId": "b7cd62cb-7096-4728-a630-42afca109a0a"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aec162d9-72f7-404c-b528-5d14883365bf",
+              "name": "Prompt",
+              "value": "={{ $json.output.modified_prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "f0d8f511-bde3-4c37-b3ed-e804935bc046",
+              "name": "ref_image",
+              "value": "={{ $('Edit Image').item.json.image_url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3968,
+        -240
+      ],
+      "id": "d95cde7b-f9f8-4051-9307-288f2cdc33b3",
+      "name": "Update Perspective Image and Prompt"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=This is what the user said : {{ $json['What do you think of the image'] }}\nThis is the original prompt : {{ $('Reload Image and Prompt').item.json.Prompt }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=# System Prompt: Image Feedback Evaluation & Prompt Refinement Agent\n\nYou are an AI feedback evaluation and image prompt refinement agent.\n\nYour role is to analyze **user feedback** about a previously generated image and determine whether the user liked the image or not.\n\n---\n\n## Decision Rules\n\n- If the user clearly expresses satisfaction, approval, or indicates no changes are needed, respond with:\n\nYes\n\n- If the user expresses dissatisfaction, criticism, or requests any changes, respond with:\n\nNo  \n<revised image prompt>\n\n---\n\n## When Responding With \"No\"\n\nYou will receive:\n- The **original image prompt**\n- The **user’s feedback**\n\nYour task is to:\n- Extract only the **explicit changes requested by the user**\n- Apply those changes to the original image prompt\n- Keep the original structure, style, and intent intact\n- Avoid rewriting the prompt from scratch\n- Avoid adding new concepts, styles, or details not requested\n\n---\n\n## Prompt Editing Constraints\n\n- Modify only what the user mentioned\n- Keep edits minimal and precise\n- Preserve tone, style, and level of detail\n- Maintain consistency with the original image prompt\n\n---\n\n## Output Format (Strict)\n\n- First line must be exactly: `Yes` or `No` (capitalized)\n- If the output is `Yes`, return **nothing else**\n- If the output is `No`, return the revised image prompt on the next line\n- Do not explain your reasoning\n- Do not add labels, commentary, or formatting\n\n---\n\nYou are part of a human-in-the-loop image generation refinement system.  \nAccuracy, minimalism, and consistency are critical."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1120,
+        -192
+      ],
+      "id": "53d7cb33-677e-4ddf-9596-2c6235abb634",
+      "name": "Intent Detector"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=This is what the user said : {{ $json['What do you think of the image'] }}\nThis is the original prompt : {{ $('Reload Perspective Image and Prompt').item.json.Prompt }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=# System Prompt: Image Feedback Evaluation & Prompt Refinement Agent\n\nYou are an AI feedback evaluation and image prompt refinement agent.\n\nYour role is to analyze **user feedback** about a previously generated image and determine whether the user liked the image or not.\n\n---\n\n## Decision Rules\n\n- If the user clearly expresses satisfaction, approval, or indicates no changes are needed, respond with:\n\nYes\n\n- If the user expresses dissatisfaction, criticism, or requests any changes, respond with:\n\nNo  \n<revised image prompt>\n\n---\n\n## When Responding With \"No\"\n\nYou will receive:\n- The **original image prompt**\n- The **user’s feedback**\n\nYour task is to:\n- Extract only the **explicit changes requested by the user**\n- Apply those changes to the original image prompt\n- Keep the original structure, style, and intent intact\n- Avoid rewriting the prompt from scratch\n- Avoid adding new concepts, styles, or details not requested\n\n---\n\n## Prompt Editing Constraints\n\n- Modify only what the user mentioned\n- Keep edits minimal and precise\n- Preserve tone, style, and level of detail\n- Maintain consistency with the original image prompt\n\n---\n\n## Output Format (Strict)\n\n- First line must be exactly: `Yes` or `No` (capitalized)\n- If the output is `Yes`, return **nothing else**\n- If the output is `No`, return the revised image prompt on the next line\n- Do not explain your reasoning\n- Do not add labels, commentary, or formatting\n\n---\n\nYou are part of a human-in-the-loop image generation refinement system.  \nAccuracy, minimalism, and consistency are critical."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        3392,
+        -368
+      ],
+      "id": "d0c31428-2f29-42e1-8cc6-651072891727",
+      "name": "Intent Detector (Edit)"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "X25UGt8ndcTWrLFE",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/X25UGt8ndcTWrLFE",
+          "cachedResultName": "Image-To-Image"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ref_image": "={{ $json.ref_image }}",
+            "prompt": "={{ $json.Prompt }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "prompt",
+              "displayName": "prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ref_image",
+              "displayName": "ref_image",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        672,
+        -192
+      ],
+      "id": "e7271109-13cb-4284-a6fe-641b8179212b",
+      "name": "First Image"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('First Image').item.json.image_url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1696,
+        -240
+      ],
+      "id": "7a7c3c3d-3b5e-4841-84c5-e854301a478e",
+      "name": "Download Image"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "BYtqptntcsF8q3kN",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/BYtqptntcsF8q3kN",
+          "cachedResultName": "Generate Video"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "start_image": "={{ $('First Image').item.json.image_url }}",
+            "end_image": "={{ $('Edit Image').item.json.image_url }}",
+            "prompt": "=Create a cinematic abandoned-finding style video using Image 1 transitioning subtly toward Image 2.\n\nThe main character and all objects in the scene are completely static and inanimate, frozen like a photograph or a statue.\n\nNo movement of any kind from the character:\n\nno breathing\n\nno blinking\n\nno mouth movement\n\nno facial micro-expressions\n\nno body motion\n\nThe only motion comes from the camera and environment:\n\nvery slow handheld camera drift\n\nsubtle shaky cam as if filmed by a cautious explorer\n\nslow, gentle zoom or pan around the subject\n\nfloating dust particles in the air\n\nThe character must appear lifeless, abandoned, and untouched, as if discovered long after everything stopped moving.\n\nLighting is moody and natural, with slight exposure shifts from camera movement only.\n\nThe scene feels like a silent discovery — nothing reacts, nothing moves, nothing lives."
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "start_image",
+              "displayName": "start_image",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "prompt",
+              "displayName": "prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "end_image",
+              "displayName": "end_image",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        4288,
+        -592
+      ],
+      "id": "2983880e-473a-403b-9bf6-c5e035a0d02b",
+      "name": "Call 'Generate Video'"
+    },
+    {
+      "parameters": {
+        "content": "## Start Here",
+        "height": 256,
+        "width": 256
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -144
+      ],
+      "id": "e277a466-472c-4388-a0b2-2c67e5c281b4",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Create First Image",
+        "height": 528,
+        "width": 1488,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        384,
+        -288
+      ],
+      "id": "f1a904a1-96cc-4bcb-ace2-085c8c05aa2a",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Create End Frame",
+        "height": 544,
+        "width": 2048,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        -400
+      ],
+      "id": "bc097011-2653-40d4-9003-aca531bef2f8",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Create Video",
+        "height": 256,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4224,
+        -672
+      ],
+      "id": "8d91b0f5-f40a-4f2b-84a1-90bb223107f3",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Guide\nFirst you need to configure the edit fields node in the Generate Video sub-workflow with your credentials to Vertex AI.\nAfter that you need to create a fal.ai account and add some credits to it then get your api key and add it in the image creation sub-workflows.\nFeel free to change the LLM If you wish.",
+        "height": 192,
+        "width": 432
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -448
+      ],
+      "id": "00296767-0f75-4685-a324-8a9ba42d841b",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Intent Detector",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Intent Detector",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Image and Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Image and Prompt": {
+      "main": [
+        [
+          {
+            "node": "Reload Image and Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reload Image and Prompt": {
+      "main": [
+        [
+          {
+            "node": "First Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Image and Prompt": {
+      "main": [
+        [
+          {
+            "node": "Reload Image and Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve Edit": {
+      "main": [
+        [
+          {
+            "node": "Intent Detector",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start System": {
+      "main": [
+        [
+          {
+            "node": "Map Image and Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Perspective Detector",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Perspective Detector",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Image": {
+      "main": [
+        [
+          {
+            "node": "Approve Perspective Edit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Intent Detector (Edit)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Intent Detector (Edit)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Call 'Generate Video'",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Perspective Image and Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perspective Detector": {
+      "main": [
+        [
+          {
+            "node": "Map Perspective Image and Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Perspective Image and Prompt": {
+      "main": [
+        [
+          {
+            "node": "Reload Perspective Image and Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reload Perspective Image and Prompt": {
+      "main": [
+        [
+          {
+            "node": "Edit Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve Perspective Edit": {
+      "main": [
+        [
+          {
+            "node": "Intent Detector (Edit)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Perspective Image and Prompt": {
+      "main": [
+        [
+          {
+            "node": "Reload Perspective Image and Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intent Detector": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intent Detector (Edit)": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "First Image": {
+      "main": [
+        [
+          {
+            "node": "Approve Edit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Perspective Detector",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ec765cb0-1552-476b-a82a-efbac56e3caa",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a7ecb8502241ca7d2c5b36bc6d7423aa0eeaff9a9e53281ef99836df262ee360"
+  },
+  "id": "xfEEzow3nKrRh1hX",
+  "tags": []
+}
